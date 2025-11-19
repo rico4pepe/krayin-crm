@@ -1,0 +1,14 @@
+{
+    "name": "webkul/inventory",
+    "description": "Inventory management for Krayin CRM",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Webkul\\Inventory\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.1"
+    }
+}
