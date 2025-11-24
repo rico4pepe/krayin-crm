@@ -1,4 +1,5 @@
 <?php
+
 namespace Webkul\Inventory\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -23,12 +24,12 @@ class ProductInventory extends Model
     ];
 
     protected $casts = [
-        'quantity_on_hand' => 'decimal:2',
+        'quantity_on_hand'  => 'decimal:2',
         'quantity_reserved' => 'decimal:2',
-        'reorder_level' => 'decimal:2',
-        'reorder_quantity' => 'decimal:2',
-        'cost_per_unit' => 'decimal:2',
-        'total_value' => 'decimal:2',
+        'reorder_level'     => 'decimal:2',
+        'reorder_quantity'  => 'decimal:2',
+        'cost_per_unit'     => 'decimal:2',
+        'total_value'       => 'decimal:2',
         'last_restock_date' => 'date',
     ];
 
@@ -85,11 +86,11 @@ class ProductInventory extends Model
      */
     public function getStatusLabelAttribute(): string
     {
-        return match($this->status) {
+        return match ($this->status) {
             'out_of_stock' => 'Out of Stock',
-            'low_stock' => 'Low Stock',
-            'in_stock' => 'In Stock',
-            default => 'Unknown',
+            'low_stock'    => 'Low Stock',
+            'in_stock'     => 'In Stock',
+            default        => 'Unknown',
         };
     }
 
@@ -98,11 +99,11 @@ class ProductInventory extends Model
      */
     public function getStatusColorAttribute(): string
     {
-        return match($this->status) {
+        return match ($this->status) {
             'out_of_stock' => 'red',
-            'low_stock' => 'orange',
-            'in_stock' => 'green',
-            default => 'gray',
+            'low_stock'    => 'orange',
+            'in_stock'     => 'green',
+            default        => 'gray',
         };
     }
 

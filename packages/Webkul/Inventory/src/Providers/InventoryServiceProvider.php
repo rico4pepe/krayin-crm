@@ -1,4 +1,5 @@
 <?php
+
 namespace Webkul\Inventory\Providers;
 
 use Illuminate\Support\ServiceProvider;
@@ -11,17 +12,17 @@ class InventoryServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Load migrations
-        $this->loadMigrationsFrom(__DIR__ . '/../Database/Migrations');
+        $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
 
         // Load routes
-        $this->loadRoutesFrom(__DIR__ . '/../Routes/web.php');
+        $this->loadRoutesFrom(__DIR__.'/../Routes/web.php');
 
         // Load views
-        $this->loadViewsFrom(__DIR__ . '/../Resources/views', 'inventory');
+        $this->loadViewsFrom(__DIR__.'/../Resources/views', 'inventory');
 
         // Publish assets if needed
         $this->publishes([
-            __DIR__ . '/../Resources/views' => resource_path('views/vendor/inventory'),
+            __DIR__.'/../Resources/views' => resource_path('views/vendor/inventory'),
         ], 'inventory-views');
     }
 
@@ -31,7 +32,7 @@ class InventoryServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(
-            dirname(__DIR__) . '/Config/menu.php',
+            dirname(__DIR__).'/Config/menu.php',
             'menu.admin'
         );
     }

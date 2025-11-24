@@ -1,4 +1,5 @@
 <?php
+
 namespace Webkul\Inventory\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -25,11 +26,11 @@ class StockMovement extends Model
     ];
 
     protected $casts = [
-        'quantity' => 'decimal:2',
+        'quantity'        => 'decimal:2',
         'quantity_before' => 'decimal:2',
-        'quantity_after' => 'decimal:2',
-        'cost_per_unit' => 'decimal:2',
-        'total_cost' => 'decimal:2',
+        'quantity_after'  => 'decimal:2',
+        'cost_per_unit'   => 'decimal:2',
+        'total_cost'      => 'decimal:2',
     ];
 
     /**
@@ -61,12 +62,12 @@ class StockMovement extends Model
      */
     public function reference()
     {
-        if (!$this->reference_type || !$this->reference_id) {
+        if (! $this->reference_type || ! $this->reference_id) {
             return null;
         }
 
         $modelClass = $this->getReferencedModel();
-        
+
         return $modelClass ? $modelClass::find($this->reference_id) : null;
     }
 
@@ -75,10 +76,10 @@ class StockMovement extends Model
      */
     protected function getReferencedModel(): ?string
     {
-        return match($this->reference_type) {
+        return match ($this->reference_type) {
             'activity' => \Webkul\Activity\Models\Activity::class,
-            'quote' => \Webkul\Quote\Models\Quote::class,
-            default => null,
+            'quote'    => \Webkul\Quote\Models\Quote::class,
+            default    => null,
         };
     }
 
@@ -87,14 +88,14 @@ class StockMovement extends Model
      */
     public function getTypeLabelAttribute(): string
     {
-        return match($this->type) {
-            'purchase' => 'Purchase',
+        return match ($this->type) {
+            'purchase'   => 'Purchase',
             'adjustment' => 'Manual Adjustment',
-            'usage' => 'Used on Job',
-            'transfer' => 'Transfer',
-            'return' => 'Return/Damaged',
-            'initial' => 'Initial Stock',
-            default => ucfirst($this->type),
+            'usage'      => 'Used on Job',
+            'transfer'   => 'Transfer',
+            'return'     => 'Return/Damaged',
+            'initial'    => 'Initial Stock',
+            default      => ucfirst($this->type),
         };
     }
 }
