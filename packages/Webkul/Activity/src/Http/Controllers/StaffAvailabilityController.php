@@ -1,11 +1,12 @@
 <?php
+
 namespace Webkul\Activity\Http\Controllers;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Webkul\Activity\Models\StaffAvailability;
 use Webkul\User\Repositories\UserRepository;
-use Carbon\Carbon;
 
 class StaffAvailabilityController extends Controller
 {
@@ -19,7 +20,7 @@ class StaffAvailabilityController extends Controller
     public function index(Request $request)
     {
         $users = $this->userRepository->all();
-        $selectedUser = $request->get('user_id') 
+        $selectedUser = $request->get('user_id')
             ? $this->userRepository->find($request->get('user_id'))
             : $users->first();
 
@@ -52,23 +53,23 @@ class StaffAvailabilityController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'type' => 'required|in:working_hours,time_off,unavailable',
-            'date' => 'nullable|date',
-            'day_of_week' => 'nullable|in:monday,tuesday,wednesday,thursday,friday,saturday,sunday',
-            'start_time' => 'nullable|date_format:H:i',
-            'end_time' => 'nullable|date_format:H:i',
-            'all_day' => 'boolean',
-            'is_recurring' => 'boolean',
+            'user_id'              => 'required|exists:users,id',
+            'type'                 => 'required|in:working_hours,time_off,unavailable',
+            'date'                 => 'nullable|date',
+            'day_of_week'          => 'nullable|in:monday,tuesday,wednesday,thursday,friday,saturday,sunday',
+            'start_time'           => 'nullable|date_format:H:i',
+            'end_time'             => 'nullable|date_format:H:i',
+            'all_day'              => 'boolean',
+            'is_recurring'         => 'boolean',
             'recurring_start_date' => 'nullable|date',
-            'recurring_end_date' => 'nullable|date|after_or_equal:recurring_start_date',
-            'notes' => 'nullable|string',
+            'recurring_end_date'   => 'nullable|date|after_or_equal:recurring_start_date',
+            'notes'                => 'nullable|string',
         ]);
 
         StaffAvailability::create($validated);
 
         return redirect()->route('admin.activity.availability.index', ['user_id' => $validated['user_id']])
-                       ->with('success', 'Availability added successfully.');
+            ->with('success', 'Availability added successfully.');
     }
 
     /**
@@ -88,23 +89,23 @@ class StaffAvailabilityController extends Controller
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
-            'type' => 'required|in:working_hours,time_off,unavailable',
-            'date' => 'nullable|date',
-            'day_of_week' => 'nullable|in:monday,tuesday,wednesday,thursday,friday,saturday,sunday',
-            'start_time' => 'nullable|date_format:H:i',
-            'end_time' => 'nullable|date_format:H:i',
-            'all_day' => 'boolean',
-            'is_recurring' => 'boolean',
+            'type'                 => 'required|in:working_hours,time_off,unavailable',
+            'date'                 => 'nullable|date',
+            'day_of_week'          => 'nullable|in:monday,tuesday,wednesday,thursday,friday,saturday,sunday',
+            'start_time'           => 'nullable|date_format:H:i',
+            'end_time'             => 'nullable|date_format:H:i',
+            'all_day'              => 'boolean',
+            'is_recurring'         => 'boolean',
             'recurring_start_date' => 'nullable|date',
-            'recurring_end_date' => 'nullable|date|after_or_equal:recurring_start_date',
-            'notes' => 'nullable|string',
+            'recurring_end_date'   => 'nullable|date|after_or_equal:recurring_start_date',
+            'notes'                => 'nullable|string',
         ]);
 
         $availability = StaffAvailability::findOrFail($id);
         $availability->update($validated);
 
         return redirect()->route('admin.activity.availability.index', ['user_id' => $availability->user_id])
-                       ->with('success', 'Availability updated successfully.');
+            ->with('success', 'Availability updated successfully.');
     }
 
     /**
@@ -114,11 +115,11 @@ class StaffAvailabilityController extends Controller
     {
         $availability = StaffAvailability::findOrFail($id);
         $userId = $availability->user_id;
-        
+
         $availability->delete();
 
         return redirect()->route('admin.activity.availability.index', ['user_id' => $userId])
-                       ->with('success', 'Availability deleted successfully.');
+            ->with('success', 'Availability deleted successfully.');
     }
 
     /**
@@ -137,11 +138,11 @@ class StaffAvailabilityController extends Controller
         $availableStaff = StaffAvailability::getAvailableStaff($dateTime, $duration);
 
         return response()->json([
-            'success' => true,
-            'available_staff' => $availableStaff->map(function($user) {
+            'success'         => true,
+            'available_staff' => $availableStaff->map(function ($user) {
                 return [
-                    'id' => $user->id,
-                    'name' => $user->name,
+                    'id'    => $user->id,
+                    'name'  => $user->name,
                     'email' => $user->email,
                 ];
             }),

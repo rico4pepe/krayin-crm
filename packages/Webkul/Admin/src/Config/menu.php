@@ -98,19 +98,18 @@ return [
         'sort'       => 5,
         'icon-class' => 'icon-activity',
     ],  [
-            'key'   => 'activities.list',
-            'name'  => 'All Activities',
-            'route' => 'admin.activities.index',
-            'sort'  => 1,
-             'icon-class' => '',
-        ], [
-                    'key'   => 'activities.availability',
-                    'name'  => 'Staff Availability',
-                    'route' => 'admin.activity.availability.index',
-                    'sort'  => 2,
-                    'icon-class' => '',
-                ],
-            
+        'key'        => 'activities.list',
+        'name'       => 'All Activities',
+        'route'      => 'admin.activities.index',
+        'sort'       => 1,
+        'icon-class' => '',
+    ], [
+        'key'        => 'activities.availability',
+        'name'       => 'Staff Availability',
+        'route'      => 'admin.activity.availability.index',
+        'sort'       => 2,
+        'icon-class' => '',
+    ],
 
     /**
      * Contacts.

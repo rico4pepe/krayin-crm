@@ -1,9 +1,9 @@
 <?php
+
 namespace Webkul\Activity\Observers;
 
 use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Services\ConflictDetectionService;
-
 
 class ActivityObserver
 {
@@ -32,11 +32,11 @@ class ActivityObserver
     {
         // Only check if scheduling-related fields changed
         if ($activity->isDirty([
-            'assigned_user_id', 
-            'schedule_from', 
+            'assigned_user_id',
+            'schedule_from',
             'schedule_to',
             'estimated_duration',
-            'travel_time_buffer'
+            'travel_time_buffer',
         ])) {
             $this->checkConflicts($activity);
         }

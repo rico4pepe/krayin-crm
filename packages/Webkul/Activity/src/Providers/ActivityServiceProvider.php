@@ -6,6 +6,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Observers\ActivityObserver;
+
 class ActivityServiceProvider extends ServiceProvider
 {
     /**
