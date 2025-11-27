@@ -1,9 +1,10 @@
 <?php
+
 namespace Webkul\Activity\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Carbon\Carbon;
 
 class StaffAvailability extends Model
 {
@@ -24,13 +25,13 @@ class StaffAvailability extends Model
     ];
 
     protected $casts = [
-        'date' => 'date',
-        'start_time' => 'datetime:H:i:s',
-        'end_time' => 'datetime:H:i:s',
-        'all_day' => 'boolean',
-        'is_recurring' => 'boolean',
+        'date'                 => 'date',
+        'start_time'           => 'datetime:H:i:s',
+        'end_time'             => 'datetime:H:i:s',
+        'all_day'              => 'boolean',
+        'is_recurring'         => 'boolean',
         'recurring_start_date' => 'date',
-        'recurring_end_date' => 'date',
+        'recurring_end_date'   => 'date',
     ];
 
     /**
@@ -55,18 +56,18 @@ class StaffAvailability extends Model
         $unavailable = self::where('user_id', $userId)
             ->where('type', '!=', 'working_hours')
             ->where('date', $date)
-            ->where(function($query) use ($time, $endTime) {
+            ->where(function ($query) use ($time, $endTime) {
                 $query->where('all_day', true)
-                      ->orWhere(function($q) use ($time, $endTime) {
-                          $q->where(function($sq) use ($time, $endTime) {
-                              $sq->where('start_time', '<=', $time)
-                                 ->where('end_time', '>=', $time);
-                          })
-                          ->orWhere(function($sq) use ($time, $endTime) {
-                              $sq->where('start_time', '<=', $endTime)
-                                 ->where('end_time', '>=', $endTime);
-                          });
-                      });
+                    ->orWhere(function ($q) use ($time, $endTime) {
+                        $q->where(function ($sq) use ($time) {
+                            $sq->where('start_time', '<=', $time)
+                                ->where('end_time', '>=', $time);
+                        })
+                            ->orWhere(function ($sq) use ($endTime) {
+                                $sq->where('start_time', '<=', $endTime)
+                                    ->where('end_time', '>=', $endTime);
+                            });
+                    });
             })
             ->exists();
 
@@ -77,12 +78,12 @@ class StaffAvailability extends Model
         // Check if within working hours
         $workingHours = self::where('user_id', $userId)
             ->where('type', 'working_hours')
-            ->where(function($query) use ($date, $dayOfWeek) {
+            ->where(function ($query) use ($date, $dayOfWeek) {
                 $query->where('date', $date) // Specific date
-                      ->orWhere(function($q) use ($dayOfWeek) { // Or recurring
-                          $q->where('is_recurring', true)
+                    ->orWhere(function ($q) use ($dayOfWeek) { // Or recurring
+                        $q->where('is_recurring', true)
                             ->where('day_of_week', $dayOfWeek);
-                      });
+                    });
             })
             ->where('start_time', '<=', $time)
             ->where('end_time', '>=', $endTime)
@@ -97,8 +98,8 @@ class StaffAvailability extends Model
     public static function getAvailableStaff(Carbon $dateTime, int $durationMinutes = 60)
     {
         $allStaff = \Webkul\User\Models\User::where('status', 1)->get();
-        
-        return $allStaff->filter(function($user) use ($dateTime, $durationMinutes) {
+
+        return $allStaff->filter(function ($user) use ($dateTime, $durationMinutes) {
             return self::isAvailable($user->id, $dateTime, $durationMinutes);
         });
     }

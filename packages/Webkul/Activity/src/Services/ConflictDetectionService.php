@@ -1,4 +1,5 @@
 <?php
+
 namespace Webkul\Activity\Services;
 
 use Carbon\Carbon;
@@ -14,14 +15,14 @@ class ConflictDetectionService
     {
         $conflicts = [];
 
-        if (!$activity->assigned_user_id || !$activity->schedule_from) {
+        if (! $activity->assigned_user_id || ! $activity->schedule_from) {
             return $conflicts;
         }
 
         // 1. Check staff availability
-        if (!$this->isStaffAvailable($activity)) {
+        if (! $this->isStaffAvailable($activity)) {
             $conflicts[] = [
-                'type' => 'unavailable',
+                'type'    => 'unavailable',
                 'message' => 'Staff member is not available at this time',
             ];
         }
@@ -30,15 +31,15 @@ class ConflictDetectionService
         $overlapping = $this->getOverlappingActivities($activity);
         if ($overlapping->count() > 0) {
             $conflicts[] = [
-                'type' => 'overlap',
-                'message' => 'Staff member has ' . $overlapping->count() . ' overlapping job(s)',
+                'type'       => 'overlap',
+                'message'    => 'Staff member has '.$overlapping->count().' overlapping job(s)',
                 'activities' => $overlapping,
             ];
         }
 
         // 3. Check travel time buffer
         $bufferConflicts = $this->checkTravelTimeBuffer($activity);
-        if (!empty($bufferConflicts)) {
+        if (! empty($bufferConflicts)) {
             $conflicts = array_merge($conflicts, $bufferConflicts);
         }
 
@@ -66,20 +67,20 @@ class ConflictDetectionService
     protected function getOverlappingActivities(Activity $activity)
     {
         $scheduleFrom = Carbon::parse($activity->schedule_from);
-        $scheduleTo = $activity->schedule_to 
+        $scheduleTo = $activity->schedule_to
             ? Carbon::parse($activity->schedule_to)
             : $scheduleFrom->copy()->addMinutes($activity->estimated_duration ?? 60);
 
         return Activity::where('assigned_user_id', $activity->assigned_user_id)
             ->where('id', '!=', $activity->id)
             ->whereIn('status', ['scheduled', 'in_progress'])
-            ->where(function($query) use ($scheduleFrom, $scheduleTo) {
+            ->where(function ($query) use ($scheduleFrom, $scheduleTo) {
                 $query->whereBetween('schedule_from', [$scheduleFrom, $scheduleTo])
-                      ->orWhereBetween('schedule_to', [$scheduleFrom, $scheduleTo])
-                      ->orWhere(function($q) use ($scheduleFrom, $scheduleTo) {
-                          $q->where('schedule_from', '<=', $scheduleFrom)
+                    ->orWhereBetween('schedule_to', [$scheduleFrom, $scheduleTo])
+                    ->orWhere(function ($q) use ($scheduleFrom, $scheduleTo) {
+                        $q->where('schedule_from', '<=', $scheduleFrom)
                             ->where('schedule_to', '>=', $scheduleTo);
-                      });
+                    });
             })
             ->get();
     }
@@ -97,7 +98,7 @@ class ConflictDetectionService
         }
 
         $scheduleFrom = Carbon::parse($activity->schedule_from);
-        $scheduleTo = $activity->schedule_to 
+        $scheduleTo = $activity->schedule_to
             ? Carbon::parse($activity->schedule_to)
             : $scheduleFrom->copy()->addMinutes($activity->estimated_duration ?? 60);
 
@@ -111,8 +112,8 @@ class ConflictDetectionService
 
         if ($beforeJob) {
             $conflicts[] = [
-                'type' => 'insufficient_buffer_before',
-                'message' => "Insufficient travel time from previous job (need {$buffer} min buffer)",
+                'type'     => 'insufficient_buffer_before',
+                'message'  => "Insufficient travel time from previous job (need {$buffer} min buffer)",
                 'activity' => $beforeJob,
             ];
         }
@@ -127,8 +128,8 @@ class ConflictDetectionService
 
         if ($afterJob) {
             $conflicts[] = [
-                'type' => 'insufficient_buffer_after',
-                'message' => "Insufficient travel time to next job (need {$buffer} min buffer)",
+                'type'     => 'insufficient_buffer_after',
+                'message'  => "Insufficient travel time to next job (need {$buffer} min buffer)",
                 'activity' => $afterJob,
             ];
         }
@@ -143,11 +144,11 @@ class ConflictDetectionService
     {
         $conflicts = $this->checkConflicts($activity);
 
-        $activity->has_conflict = !empty($conflicts);
-        $activity->conflict_reason = !empty($conflicts) 
+        $activity->has_conflict = ! empty($conflicts);
+        $activity->conflict_reason = ! empty($conflicts)
             ? json_encode(array_column($conflicts, 'message'))
             : null;
-        
+
         $activity->save();
     }
 
